@@ -1,5 +1,5 @@
-const CACHE = 'jess-budget-v1';
-const FILES = ['./jess_budget.html', './manifest.json'];
+const CACHE = 'jess-budget-v2';
+const FILES = ['./jess-budget-updated.html', './manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
