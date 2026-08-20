@@ -1,7 +1,7 @@
 {
   "name": "Jess's Budget",
   "short_name": "Budget",
-  "start_url": "./jess_budget.html",
+  "start_url": "./jess-budget-updated.html",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#66023C",
