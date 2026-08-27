@@ -1007,7 +1007,7 @@ async function sendMagicLink() {
   btn.disabled = true;
   const { error } = await sb.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true }
+    options: { shouldCreateUser: true, emailRedirectTo: 'https://narg-smart.github.io/family-budget/' }
   });
   btn.textContent = 'Send Sign-In Link';
   btn.disabled = false;
