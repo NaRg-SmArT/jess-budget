@@ -939,7 +939,7 @@
 <script>
 // ─── Supabase ────────────────────────────────────────────────────────────────
 const SUPABASE_URL = 'https://nqggxepenohhsykuycfd.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5xZ2d4ZXBlbm9oaHN5a3V5Y2ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NTI1NzIsImV4cCI6MjEwMzQyODU3Mn0.v6jt31txKYJulrF6If8hwJhxQREmzeD8dfEth8A2Qy8';
+const SUPABASE_KEY = 'sb_publishable_0-mRUD8K7JLb9URkpD8YHg_Ej8FeG1A';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
  
 let currentUser = null;
@@ -1946,6 +1946,16 @@ document.addEventListener('keydown', (e) => {
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 async function boot() {
   showLoading('Starting up...');
+
+  // If there's a token in the URL hash (magic link redirect), clear it cleanly
+  const hash = window.location.hash;
+  if (hash && hash.includes('access_token')) {
+    history.replaceState(null, '', window.location.pathname);
+  }
+
+  // Small delay to let the Supabase client process any token in the hash
+  await new Promise(resolve => setTimeout(resolve, 800));
+
   const { data: { session } } = await sb.auth.getSession();
   if (session) {
     currentUser = session.user;
@@ -1955,12 +1965,14 @@ async function boot() {
     hideLoading();
     showAuthScreen();
   }
- 
+
   sb.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN' && session) {
       currentUser = session.user;
-      showAppShell();
-      await initApp();
+      if (document.getElementById('app-shell').style.display === 'none') {
+        showAppShell();
+        await initApp();
+      }
     } else if (event === 'SIGNED_OUT') {
       currentUser = null;
       showAuthScreen();
