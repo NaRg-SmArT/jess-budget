@@ -938,6 +938,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ─── Supabase ────────────────────────────────────────────────────────────────
+// GitHub Pages sometimes prepends an extra # to the hash on redirect.
+// Normalize it BEFORE the Supabase client initializes so it can parse the token.
+(function() {
+  const raw = window.location.hash;
+  if (raw && raw.includes('access_token')) {
+    const clean = '#' + raw.replace(/^#+/, '');
+    history.replaceState(null, '', window.location.pathname + clean);
+  }
+})();
+
 const SUPABASE_URL = 'https://nqggxepenohhsykuycfd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_0-mRUD8K7JLb9URkpD8YHg_Ej8FeG1A';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
