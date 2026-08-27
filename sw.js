@@ -1,5 +1,5 @@
-const CACHE = 'budget-v6';
-const FILES = ['./family-budget-tool.html', './manifest.json'];
+const CACHE = 'budget-v7';
+const FILES = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
