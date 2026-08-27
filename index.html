@@ -1947,10 +1947,12 @@ document.addEventListener('keydown', (e) => {
 async function boot() {
   showLoading('Starting up...');
 
-  // If there's a token in the URL hash (magic link redirect), clear it cleanly
-  const hash = window.location.hash;
-  if (hash && hash.includes('access_token')) {
-    history.replaceState(null, '', window.location.pathname);
+  // GitHub Pages sometimes prepends an extra # to the hash on redirect.
+  // Normalize it so the Supabase client can parse the token correctly.
+  const rawHash = window.location.hash;
+  if (rawHash && rawHash.includes('access_token')) {
+    const cleanHash = '#' + rawHash.replace(/^#+/, '');
+    history.replaceState(null, '', window.location.pathname + cleanHash);
   }
 
   // Small delay to let the Supabase client process any token in the hash
