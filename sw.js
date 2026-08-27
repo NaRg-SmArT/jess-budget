@@ -1,4 +1,4 @@
-const CACHE = 'budget-v5';
+const CACHE = 'budget-v6';
 const FILES = ['./family-budget-tool.html', './manifest.json'];
 
 self.addEventListener('install', e => {

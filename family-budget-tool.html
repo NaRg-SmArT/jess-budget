@@ -627,19 +627,29 @@
 <div id="auth-screen" style="display:none;position:fixed;inset:0;background:var(--black);align-items:center;justify-content:center;z-index:200;flex-direction:column;gap:0">
   <div style="width:min(100%,400px);padding:32px 24px">
     <div style="font-family:'Space Mono',monospace;font-size:26px;color:var(--white);margin-bottom:6px"><span style="color:var(--pink)">Budget</span></div>
-    <div style="font-size:13px;color:var(--muted);margin-bottom:32px">Enter your email to get a sign-in link.</div>
-    <div id="auth-form">
+
+    <!-- Step 1: Email -->
+    <div id="auth-step-email">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:24px">Enter your email to receive a sign-in code.</div>
       <div class="form-group" style="margin-bottom:12px">
         <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;display:block">Email</label>
-        <input id="auth-email" type="email" placeholder="you@example.com" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--white);padding:10px 12px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none" onkeydown="if(event.key==='Enter')sendMagicLink()" />
+        <input id="auth-email" type="email" placeholder="you@example.com" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--white);padding:10px 12px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none" onkeydown="if(event.key==='Enter')sendOtp()" />
       </div>
-      <button id="auth-btn" class="btn btn-pink" style="width:100%;padding:10px;font-size:14px" onclick="sendMagicLink()">Send Sign-In Link</button>
+      <button id="auth-btn" class="btn btn-pink" style="width:100%;padding:10px;font-size:14px" onclick="sendOtp()">Send Code</button>
       <div id="auth-msg" style="margin-top:10px;font-size:12px;color:var(--pink)"></div>
     </div>
-    <div id="auth-sent" style="display:none;text-align:center">
-      <div style="font-size:32px;margin-bottom:12px">📬</div>
-      <div style="font-size:15px;color:var(--white);margin-bottom:8px">Check your email</div>
-      <div style="font-size:13px;color:var(--muted)">We sent a sign-in link. Tap it and you're in.</div>
+
+    <!-- Step 2: Code -->
+    <div id="auth-step-code" style="display:none">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Check your email for a 6-digit code.</div>
+      <div id="auth-email-display" style="font-size:13px;color:var(--cyan);margin-bottom:24px"></div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;display:block">Code</label>
+        <input id="auth-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--white);padding:10px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:22px;outline:none;letter-spacing:0.2em;text-align:center" onkeydown="if(event.key==='Enter')verifyOtp()" />
+      </div>
+      <button class="btn btn-pink" style="width:100%;padding:10px;font-size:14px;margin-bottom:10px" onclick="verifyOtp()">Sign In</button>
+      <button class="btn btn-muted" style="width:100%;padding:8px;font-size:13px" onclick="backToEmail()">← Use a different email</button>
+      <div id="auth-code-msg" style="margin-top:10px;font-size:12px;color:var(--pink)"></div>
     </div>
   </div>
 </div>
@@ -989,7 +999,7 @@ function showAppShell() {
   document.getElementById('app-shell').style.display = 'block';
 }
  
-async function sendMagicLink() {
+async function sendOtp() {
   const email = document.getElementById('auth-email').value.trim();
   if (!email) return;
   const btn = document.getElementById('auth-btn');
@@ -997,16 +1007,39 @@ async function sendMagicLink() {
   btn.disabled = true;
   const { error } = await sb.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: window.location.href }
+    options: { shouldCreateUser: true }
   });
+  btn.textContent = 'Send Code';
+  btn.disabled = false;
   if (error) {
-    btn.textContent = 'Send Link';
-    btn.disabled = false;
     document.getElementById('auth-msg').textContent = error.message;
   } else {
-    document.getElementById('auth-form').style.display = 'none';
-    document.getElementById('auth-sent').style.display = 'block';
+    document.getElementById('auth-step-email').style.display = 'none';
+    document.getElementById('auth-step-code').style.display = 'block';
+    document.getElementById('auth-email-display').textContent = email;
+    setTimeout(() => document.getElementById('auth-code').focus(), 100);
   }
+}
+
+async function verifyOtp() {
+  const email = document.getElementById('auth-email').value.trim();
+  const token = document.getElementById('auth-code').value.trim();
+  if (!token) return;
+  const msgEl = document.getElementById('auth-code-msg');
+  msgEl.textContent = 'Verifying...';
+  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+  if (error) {
+    msgEl.textContent = error.message;
+  } else {
+    msgEl.textContent = '';
+  }
+}
+
+function backToEmail() {
+  document.getElementById('auth-step-code').style.display = 'none';
+  document.getElementById('auth-step-email').style.display = 'block';
+  document.getElementById('auth-code').value = '';
+  document.getElementById('auth-code-msg').textContent = '';
 }
  
 async function signOut() {
